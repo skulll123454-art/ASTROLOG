@@ -32,6 +32,11 @@ public class AstrologHomeActivity extends Activity {
         b.setBackground(bg(Color.rgb(111, 57, 177))); return b;
     }
     void openEngine() { startActivity(new Intent(this, LauncherActivity.class)); }
+    void playMinecraft() {
+        Intent intent = new Intent(this, LauncherActivity.class);
+        intent.putExtra("net.kdt.pojavlaunch.ASTROLOG_AUTO_PLAY", true);
+        startActivity(intent);
+    }
     void card(LinearLayout root, String title, String detail, String action, Runnable run) {
         LinearLayout c = new LinearLayout(this); c.setOrientation(1); c.setPadding(dp(16),dp(14),dp(16),dp(14));
         c.setBackground(bg(Color.rgb(29,17,48)));
@@ -57,7 +62,8 @@ public class AstrologHomeActivity extends Activity {
         hero.addView(label("Powered by the Amethyst Java engine",12,Color.LTGRAY,false));
         Button play=button("▶   PLAY / OPEN JAVA LAUNCHER");
         LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,dp(58)); pp.topMargin=dp(25); hero.addView(play,pp);
-        play.setOnClickListener(v->openEngine());
+        play.setText("▶   PLAY MINECRAFT");
+        play.setOnClickListener(v->playMinecraft());
         root.addView(label("ONE APP  •  JAVA ENGINE INSIDE",10,0xFFB99BE0,true),new LinearLayout.LayoutParams(-1,dp(48)));
         card(root,"MODRINTH","Mods • Shaders • Resource Packs • Modpacks","BROWSE MODRINTH",
             ()->startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://modrinth.com/"))));
