@@ -32,9 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.util.Random
 
-private val Space = Color(0xFF080711)
-private val Panel = Color(0xE6191528)
-private val Violet = Color(0xFF9B69FF)
+private val Space = Color(0xFF090512)
+private val Panel = Color(0xE61B102B)
+private val Violet = Color(0xFFB36BFF)
 private val Muted = Color(0xFFB8B0C9)
 private val White = Color(0xFFF8F5FF)
 
@@ -72,7 +72,7 @@ fun AstrologApp() {
                             .background(Panel).padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(Modifier.size(34.dp).clip(CircleShape).background(Color(0xFF34264F)), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(34.dp).clip(CircleShape).background(Color(0xFF48266F)), contentAlignment = Alignment.Center) {
                             Icon(Icons.Default.Public, null, tint = Violet)
                         }
                         Spacer(Modifier.width(9.dp))
@@ -102,7 +102,7 @@ fun AstrologApp() {
                         Text(
                             tab,
                             modifier = Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                                .background(if (active) Color(0xFF6744A7) else Panel)
+                                .background(if (active) Color(0xFF713BC1) else Panel)
                                 .clickable {
                                     selectedTab = tab
                                     when (tab) {
@@ -134,7 +134,7 @@ fun AstrologApp() {
                             },
                             modifier = Modifier.width(220.dp).height(58.dp),
                             shape = RoundedCornerShape(40.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = White, contentColor = Color(0xFF171020))
+                            colors = ButtonDefaults.buttonColors(containerColor = Violet, contentColor = Color(0xFFFFFFFF))
                         ) {
                             Icon(Icons.Default.PlayArrow, null)
                             Spacer(Modifier.width(8.dp))
@@ -272,9 +272,9 @@ private fun openLink(context: android.content.Context, url: String) {
 @Composable
 private fun GalaxyBackground() {
     Canvas(Modifier.fillMaxSize()) {
-        drawRect(brush = Brush.verticalGradient(listOf(Color(0xFF17102D), Color(0xFF090713), Color(0xFF05050C))))
-        drawCircle(Color(0x333F2A76), radius = size.width * 0.65f, center = Offset(size.width * 0.2f, size.height * 0.38f))
-        drawCircle(Color(0x222E527D), radius = size.width * 0.48f, center = Offset(size.width * 0.9f, size.height * 0.72f))
+        drawRect(brush = Brush.verticalGradient(listOf(Color(0xFF32105A), Color(0xFF160B2C), Color(0xFF080510))))
+        drawCircle(Color(0x664F238A), radius = size.width * 0.65f, center = Offset(size.width * 0.2f, size.height * 0.38f))
+        drawCircle(Color(0x443E1A70), radius = size.width * 0.48f, center = Offset(size.width * 0.9f, size.height * 0.72f))
         val random = Random(2026)
         repeat(180) {
             val x = random.nextFloat() * size.width
@@ -325,5 +325,79 @@ private fun InstanceCard(title: String, subtitle: String, modifier: Modifier = M
                 Text(subtitle, color = Muted, fontSize = 9.sp)
             }
         }
+    }
+}
+
+
+@Composable
+private fun CherryMcPage() {
+    val context = LocalContext.current
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 28.dp, bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Icon(Icons.Default.Groups, null, tint = Violet, modifier = Modifier.size(58.dp))
+        Spacer(Modifier.height(12.dp))
+        Text("CHERRY MC", color = White, fontSize = 25.sp, fontWeight = FontWeight.Black)
+        Text("ASTROLOG × CHERRY MC", color = Violet, fontSize = 10.sp, letterSpacing = 2.sp)
+        Spacer(Modifier.height(22.dp))
+        Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(22.dp)) {
+            Column(Modifier.padding(20.dp)) {
+                Text("LIFESTYLE SMP", color = White, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                Spacer(Modifier.height(8.dp))
+                Text("Join the CherryMC community and explore its lifestyle survival multiplayer world.", color = Muted, fontSize = 13.sp)
+                Spacer(Modifier.height(18.dp))
+                Text("JAVA SERVER ADDRESS", color = Violet, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Spacer(Modifier.height(6.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("cherrymc.online", color = White, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                    Button(onClick = {
+                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("CherryMC IP", "cherrymc.online"))
+                        Toast.makeText(context, "IP copied", Toast.LENGTH_SHORT).show()
+                    }, colors = ButtonDefaults.buttonColors(containerColor = Violet)) { Text("COPY") }
+                }
+                Spacer(Modifier.height(10.dp))
+                Text("Server details are shown here inside ASTROLOG. No external page is opened.", color = Muted, fontSize = 10.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ControlEditor() {
+    var buttonScale by remember { mutableFloatStateOf(1f) }
+    var opacity by remember { mutableFloatStateOf(0.85f) }
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 24.dp, bottom = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("CONTROL LAYOUT", color = White, fontSize = 22.sp, fontWeight = FontWeight.Black)
+        Text("Preview and customize your touch-control style", color = Muted, fontSize = 11.sp)
+        Spacer(Modifier.height(20.dp))
+        Card(Modifier.fillMaxWidth().height(230.dp), colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(20.dp)) {
+            Box(Modifier.fillMaxSize().padding(16.dp)) {
+                Column(Modifier.align(Alignment.BottomStart), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size((76 * buttonScale).dp).clip(CircleShape).background(Violet.copy(alpha = opacity)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Gamepad, null, tint = White, modifier = Modifier.size(34.dp))
+                    }
+                    Text("MOVE", color = Muted, fontSize = 9.sp)
+                }
+                Column(Modifier.align(Alignment.BottomEnd), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size((48 * buttonScale).dp).clip(CircleShape).background(Violet.copy(alpha = opacity)), contentAlignment = Alignment.Center) { Text("B", color = White) }
+                        Spacer(Modifier.width(7.dp))
+                        Box(Modifier.size((62 * buttonScale).dp).clip(CircleShape).background(Violet.copy(alpha = opacity)), contentAlignment = Alignment.Center) { Text("A", color = White) }
+                    }
+                    Text("JUMP  •  ACTION", color = Muted, fontSize = 9.sp)
+                }
+            }
+        }
+        Spacer(Modifier.height(22.dp))
+        Text("BUTTON SIZE", color = White, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+        Slider(value = buttonScale, onValueChange = { buttonScale = it }, valueRange = 0.7f..1.3f, colors = SliderDefaults.colors(thumbColor = Violet, activeTrackColor = Violet))
+        Text("BUTTON OPACITY", color = White, fontWeight = FontWeight.Bold, modifier = Modifier.fillMaxWidth())
+        Slider(value = opacity, onValueChange = { opacity = it }, valueRange = 0.25f..1f, colors = SliderDefaults.colors(thumbColor = Violet, activeTrackColor = Violet))
+        Text("This is a visual layout preview. Live in-game control mapping will be connected with the Minecraft runtime.", color = Muted, fontSize = 10.sp)
     }
 }
