@@ -106,7 +106,7 @@ fun AstrologApp() {
                                 .clickable {
                                     selectedTab = tab
                                     when (tab) {
-                                        "Modrinth" -> openLink(context, "https://modrinth.com/")
+                                        "Modrinth" -> Unit
                                         "Cherry MC" -> Unit
                                         "Controls" -> Unit
                                         "Settings" -> showSettings = true
@@ -165,7 +165,7 @@ fun AstrologApp() {
                         }
                         Spacer(Modifier.height(12.dp))
                         Card(
-                            Modifier.fillMaxWidth().clickable { openLink(context, "https://modrinth.com/") },
+                            Modifier.fillMaxWidth().clickable { selectedTab = "Modrinth" },
                             shape = RoundedCornerShape(18.dp),
                             colors = CardDefaults.cardColors(containerColor = Panel)
                         ) {
@@ -215,11 +215,34 @@ fun AstrologApp() {
                 } else if (selectedTab == "Controls") {
                     ControlEditor()
                 } else {
-                    Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Icon(Icons.Default.Extension, null, tint = Violet, modifier = Modifier.size(52.dp))
-                        Text("MODRINTH", color = White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                        Text("Browse mods, shaders and resource packs.", color = Muted, fontSize = 12.sp)
-                        Button(onClick = { openLink(context, "https://modrinth.com/") }) { Text("OPEN MODRINTH") }
+                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Spacer(Modifier.height(22.dp))
+                        Text("MODRINTH", color = White, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                        Text("Customize your Minecraft experience", color = Muted, fontSize = 11.sp)
+                        Spacer(Modifier.height(18.dp))
+                        listOf(
+                            Triple("MODS", "Gameplay changes, performance and utilities", "https://modrinth.com/mods"),
+                            Triple("SHADERS", "Lighting, shadows and visual effects", "https://modrinth.com/shaders"),
+                            Triple("RESOURCE PACKS", "Textures, sounds and interface packs", "https://modrinth.com/resourcepacks"),
+                            Triple("MODPACKS", "Ready-made collections for your game", "https://modrinth.com/modpacks")
+                        ).forEach { item ->
+                            Card(
+                                Modifier.fillMaxWidth().padding(bottom = 9.dp).clickable { openLink(context, item.third) },
+                                shape = RoundedCornerShape(18.dp),
+                                colors = CardDefaults.cardColors(containerColor = Panel)
+                            ) {
+                                Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.Extension, null, tint = Violet, modifier = Modifier.size(27.dp))
+                                    Spacer(Modifier.width(12.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(item.first, color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text(item.second, color = Muted, fontSize = 10.sp)
+                                    }
+                                    Icon(Icons.Default.ChevronRight, null, tint = Muted)
+                                }
+                            }
+                        }
+                        Text("Modrinth install and profile sync will be connected to the game engine in a later integration step.", color = Muted, fontSize = 10.sp, textAlign = TextAlign.Center)
                     }
                 }
             }
