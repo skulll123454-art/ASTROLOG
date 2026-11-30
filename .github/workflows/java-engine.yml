@@ -48,7 +48,16 @@ jobs:
       - name: Set launcher branding
         working-directory: engine
         run: |
-          sed -i 's/<string name="app_name" translatable="false">Amethyst<\\/string>/<string name="app_name" translatable="false">ASTROLOG<\\/string>/' app_pojavlauncher/src/main/res/values/strings.xml
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app_pojavlauncher/src/main/res/values/strings.xml")
+          s = p.read_text()
+          old = '<string name="app_name" translatable="false">Amethyst</string>'
+          new = '<string name="app_name" translatable="false">ASTROLOG</string>'
+          if old not in s:
+              raise SystemExit("Could not find upstream app_name string")
+          p.write_text(s.replace(old, new, 1))
+          PY
           grep 'name="app_name"' app_pojavlauncher/src/main/res/values/strings.xml
 
       - name: Generate language list
