@@ -51,12 +51,11 @@ fun AstrologApp() {
     val prefs = remember { context.getSharedPreferences("astrolog", 0) }
     var playerName by remember { mutableStateOf(prefs.getString("player_name", "ASTRO EXPLORER") ?: "ASTRO EXPLORER") }
     var accountType by remember { mutableStateOf(prefs.getString("account_type", "LOCAL") ?: "LOCAL") }
+    var localName by remember { mutableStateOf(playerName) }
+    var selectedVersion by remember { mutableStateOf("1.21.4") }
+    var selectedTab by remember { mutableStateOf("Home") }
     var showAccountDialog by remember { mutableStateOf(false) }
     var showVersions by remember { mutableStateOf(false) }
-    var showSettings by remember { mutableStateOf(false) }
-    var selectedVersion by remember { mutableStateOf("1.21.4") }
-    var localName by remember { mutableStateOf(playerName) }
-    var selectedTab by remember { mutableStateOf("Home") }
 
     MaterialTheme(colorScheme = darkColorScheme(
         background = Space, surface = Panel, primary = Violet,
@@ -64,185 +63,200 @@ fun AstrologApp() {
     )) {
         Box(Modifier.fillMaxSize().background(Space)) {
             GalaxyBackground()
-            Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        Modifier.weight(1f).clip(RoundedCornerShape(30.dp))
-                            .background(Panel).padding(horizontal = 14.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(Modifier.size(34.dp).clip(CircleShape).background(Color(0xFF48266F)), contentAlignment = Alignment.Center) {
-                            Icon(Icons.Default.Public, null, tint = Violet)
-                        }
-                        Spacer(Modifier.width(9.dp))
-                        Column {
-                            Text("ASTROLOG", fontWeight = FontWeight.Black, fontSize = 16.sp, color = White)
-                            Text("JAVA • MADE FOR EXPLORERS", fontSize = 8.sp, letterSpacing = 1.2.sp, color = Muted)
-                        }
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.size(42.dp).clip(RoundedCornerShape(14.dp))
+                        .background(Brush.linearGradient(listOf(Color(0xFF9C55FF), Color(0xFF49218A)))),
+                        contentAlignment = Alignment.Center) {
+                        Icon(Icons.Default.Public, null, tint = White, modifier = Modifier.size(25.dp))
                     }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("ASTROLOG", color = White, fontSize = 19.sp, fontWeight = FontWeight.Black, letterSpacing = 1.2.sp)
+                        Text("YOUR JAVA UNIVERSE", color = Muted, fontSize = 8.sp, letterSpacing = 2.sp)
+                    }
                     Row(
-                        Modifier.clip(RoundedCornerShape(30.dp)).background(Panel)
+                        Modifier.clip(RoundedCornerShape(30.dp)).background(Color(0xCC24163B))
                             .clickable { localName = playerName; showAccountDialog = true }
-                            .padding(horizontal = 10.dp, vertical = 12.dp),
+                            .padding(horizontal = 11.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(Icons.Default.AccountCircle, null, tint = Violet, modifier = Modifier.size(20.dp))
+                        Icon(Icons.Default.AccountCircle, null, tint = Violet, modifier = Modifier.size(21.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text(if (playerName.length > 10) playerName.take(10) + "…" else playerName, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                        Spacer(Modifier.width(5.dp))
-                        Text(accountType, color = Violet, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                        Column {
+                            Text(if (playerName.length > 9) playerName.take(9) + "…" else playerName, color = White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            Text(accountType, color = Violet, fontSize = 8.sp)
+                        }
                     }
                 }
 
-                Row(Modifier.fillMaxWidth().padding(top = 15.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    listOf("Home", "Modrinth", "Cherry MC", "Controls", "Settings").forEach { tab ->
+                Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                    listOf("Home", "Mods", "Cherry", "Controls", "Settings").forEach { tab ->
                         val active = selectedTab == tab
-                        Text(
-                            tab,
-                            modifier = Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
-                                .background(if (active) Color(0xFF713BC1) else Panel)
-                                .clickable {
-                                    selectedTab = tab
-                                    when (tab) {
-                                        "Modrinth" -> Unit
-                                        "Cherry MC" -> Unit
-                                        "Controls" -> Unit
-                                        "Settings" -> showSettings = true
-                                    }
-                                }.padding(vertical = 11.dp),
-                            color = White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center
-                        )
+                        Column(
+                            Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
+                                .background(if (active) Color(0xFF713BC1) else Color(0xB51B102B))
+                                .clickable { selectedTab = tab }.padding(vertical = 10.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                when (tab) {
+                                    "Home" -> Icons.Default.Home
+                                    "Mods" -> Icons.Default.Extension
+                                    "Cherry" -> Icons.Default.Groups
+                                    "Controls" -> Icons.Default.Gamepad
+                                    else -> Icons.Default.Settings
+                                }, null, tint = if (active) White else Muted, modifier = Modifier.size(17.dp)
+                            )
+                            Spacer(Modifier.height(3.dp))
+                            Text(tab, color = if (active) White else Muted, fontSize = 9.sp, fontWeight = FontWeight.SemiBold)
+                        }
                     }
                 }
 
-                if (selectedTab == "Home" || selectedTab == "Settings") {
-                    Column(
-                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                when (selectedTab) {
+                    "Home" -> Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Spacer(Modifier.height(25.dp))
-                        Text(playerName, color = White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                        Text("WELCOME TO YOUR JAVA UNIVERSE", color = Violet, fontSize = 9.sp, letterSpacing = 2.sp)
-                        Spacer(Modifier.height(8.dp))
-                        PixelPlayer(Modifier.fillMaxWidth().height(270.dp))
-                        Spacer(Modifier.height(5.dp))
-                        Button(
-                            onClick = {
-                                Toast.makeText(context, "Minecraft runtime is being integrated. This button is not launching the game yet.", Toast.LENGTH_LONG).show()
-                            },
-                            modifier = Modifier.width(220.dp).height(58.dp),
-                            shape = RoundedCornerShape(40.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = Violet, contentColor = Color(0xFFFFFFFF))
-                        ) {
-                            Icon(Icons.Default.PlayArrow, null)
-                            Spacer(Modifier.width(8.dp))
-                            Text("LAUNCH", fontSize = 17.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                        }
-                        Spacer(Modifier.height(9.dp))
-                        Box {
-                            Row(
-                                Modifier.clip(RoundedCornerShape(24.dp)).background(Panel)
-                                    .clickable { showVersions = true }.padding(horizontal = 15.dp, vertical = 9.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(Icons.Default.Computer, null, tint = Muted, modifier = Modifier.size(15.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text("Java $selectedVersion  •  Version selector", fontSize = 11.sp, color = Muted)
-                                Icon(Icons.Default.ArrowDropDown, null, tint = Muted)
+                        Spacer(Modifier.height(19.dp))
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text("WELCOME BACK,", color = Muted, fontSize = 9.sp, letterSpacing = 2.sp)
+                                Text(playerName, color = White, fontSize = 21.sp, fontWeight = FontWeight.Black)
                             }
-                            DropdownMenu(expanded = showVersions, onDismissRequest = { showVersions = false }) {
-                                listOf("1.21.4", "1.21.1", "1.20.1", "1.19.4", "1.18.2", "1.16.5", "1.12.2", "1.8.9").forEach {
-                                    DropdownMenuItem(text = { Text("Java $it") }, onClick = { selectedVersion = it; showVersions = false })
+                            Surface(color = Color(0x442FBA83), shape = RoundedCornerShape(30.dp)) {
+                                Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(6.dp).clip(CircleShape).background(Color(0xFF5BE0A0)))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("READY TO PLAY", color = Color(0xFF8FFFC1), fontSize = 8.sp, fontWeight = FontWeight.Bold)
                                 }
                             }
                         }
-                        Spacer(Modifier.height(20.dp))
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                            InstanceCard("FABRIC", "Modded instance", Modifier.weight(1f))
-                            InstanceCard("VANILLA", "Clean instance", Modifier.weight(1f))
+                        Spacer(Modifier.height(13.dp))
+                        Card(
+                            Modifier.fillMaxWidth().height(300.dp),
+                            shape = RoundedCornerShape(26.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xD51B1030))
+                        ) {
+                            Box(Modifier.fillMaxSize().background(
+                                Brush.linearGradient(listOf(Color(0xFF482078), Color(0xFF21123C), Color(0xFF120B22)))
+                            )) {
+                                Canvas(Modifier.fillMaxSize()) {
+                                    drawCircle(Color(0x554F2B91), size.width * 0.43f, Offset(size.width * 0.52f, size.height * 0.49f))
+                                    drawCircle(Color(0x337E4BCC), size.width * 0.31f, Offset(size.width * 0.52f, size.height * 0.49f))
+                                }
+                                PixelPlayer(Modifier.fillMaxWidth().height(220.dp).align(Alignment.Center))
+                                Column(Modifier.align(Alignment.TopCenter).padding(top = 17.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("EXPLORE WITHOUT LIMITS", color = Color(0xFFD9B9FF), fontSize = 9.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold)
+                                    Text("MINECRAFT JAVA", color = White, fontSize = 18.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                                }
+                                Column(Modifier.align(Alignment.BottomCenter).padding(bottom = 15.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Button(
+                                        onClick = { Toast.makeText(context, "Game engine connection is still in progress. This design preview does not launch Minecraft yet.", Toast.LENGTH_LONG).show() },
+                                        modifier = Modifier.width(220.dp).height(52.dp),
+                                        shape = RoundedCornerShape(16.dp),
+                                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB56CFF), contentColor = White)
+                                    ) {
+                                        Icon(Icons.Default.PlayArrow, null, modifier = Modifier.size(24.dp))
+                                        Spacer(Modifier.width(8.dp))
+                                        Text("PLAY NOW", fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                                    }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(13.dp))
+                        Card(
+                            Modifier.fillMaxWidth().clickable { showVersions = true },
+                            shape = RoundedCornerShape(18.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color(0xE61D1430))
+                        ) {
+                            Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Box(Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(Color(0xFF39205D)), contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.Layers, null, tint = Violet)
+                                }
+                                Spacer(Modifier.width(11.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text("GAME VERSION", color = Muted, fontSize = 8.sp, letterSpacing = 1.5.sp)
+                                    Text("Minecraft Java $selectedVersion", color = White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                                }
+                                Icon(Icons.Default.ExpandMore, null, tint = Violet)
+                            }
+                        }
+                        DropdownMenu(expanded = showVersions, onDismissRequest = { showVersions = false }) {
+                            listOf("1.21.4", "1.21.1", "1.20.1", "1.19.4", "1.18.2", "1.16.5", "1.12.2", "1.8.9").forEach {
+                                DropdownMenuItem(text = { Text("Java $it") }, onClick = { selectedVersion = it; showVersions = false })
+                            }
+                        }
+                        Spacer(Modifier.height(13.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            QuickTile("MODS & SHADERS", "Modrinth library", Icons.Default.Extension, Modifier.weight(1f)) { selectedTab = "Mods" }
+                            QuickTile("CONTROL EDITOR", "Touch layout", Icons.Default.Gamepad, Modifier.weight(1f)) { selectedTab = "Controls" }
                         }
                         Spacer(Modifier.height(12.dp))
                         Card(
-                            Modifier.fillMaxWidth().clickable { selectedTab = "Modrinth" },
+                            Modifier.fillMaxWidth().clickable { selectedTab = "Cherry" },
                             shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = Panel)
+                            colors = CardDefaults.cardColors(containerColor = Color(0xE61D1430))
                         ) {
                             Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-                                Icon(Icons.Default.Extension, null, tint = Violet, modifier = Modifier.size(28.dp))
-                                Spacer(Modifier.width(12.dp))
+                                Box(Modifier.size(42.dp).clip(RoundedCornerShape(13.dp)).background(Color(0xFF4B214F)), contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Default.Groups, null, tint = Color(0xFFFFA6D9), modifier = Modifier.size(24.dp))
+                                }
+                                Spacer(Modifier.width(11.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text("MODRINTH", fontWeight = FontWeight.Bold)
-                                    Text("Browse mods • shaders • resource packs", color = Muted, fontSize = 10.sp)
+                                    Text("CHERRY MC PARTNER SERVER", color = White, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                                    Text("Lifestyle SMP  •  cherrymc.online", color = Muted, fontSize = 10.sp)
                                 }
-                                Icon(Icons.Default.OpenInNew, null, tint = Muted)
+                                Icon(Icons.Default.ChevronRight, null, tint = Violet)
                             }
                         }
-                        Spacer(Modifier.height(10.dp))
-                        Card(
-                            Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(18.dp),
-                            colors = CardDefaults.cardColors(containerColor = Panel)
-                        ) {
-                            Column(Modifier.padding(15.dp)) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(Icons.Default.Groups, null, tint = Violet, modifier = Modifier.size(25.dp))
-                                    Spacer(Modifier.width(10.dp))
-                                    Column(Modifier.weight(1f)) {
-                                        Text("COLLABORATION • CHERRY MC", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                        Text("Lifestyle Survival Multiplayer • Community server", color = Muted, fontSize = 11.sp)
-                                    }
-                                    Text("PARTNER", color = Violet, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                                }
-                                Spacer(Modifier.height(10.dp))
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text("SERVER IP  •  cherrymc.online", color = White, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                                    TextButton(onClick = {
-                                        val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                                        clip.setPrimaryClip(android.content.ClipData.newPlainText("Cherry MC IP", "cherrymc.online"))
-                                        Toast.makeText(context, "Server IP copied", Toast.LENGTH_SHORT).show()
-                                    }) { Text("COPY IP", color = Violet) }
-                                }
-                            }
-                        }
-                        Spacer(Modifier.height(18.dp))
-                        Text("ASTROLOG  •  EXPLORE THE GALAXY", color = Muted, fontSize = 9.sp, letterSpacing = 1.4.sp)
                         Spacer(Modifier.height(20.dp))
+                        Text("ASTROLOG  •  BUILT FOR YOUR ADVENTURE", color = Muted, fontSize = 8.sp, letterSpacing = 1.2.sp)
+                        Spacer(Modifier.height(18.dp))
                     }
-                } else if (selectedTab == "Cherry MC") {
-                    CherryMcPage()
-                } else if (selectedTab == "Controls") {
-                    ControlEditor()
-                } else {
-                    Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Spacer(Modifier.height(22.dp))
-                        Text("MODRINTH", color = White, fontSize = 23.sp, fontWeight = FontWeight.Black)
-                        Text("Customize your Minecraft experience", color = Muted, fontSize = 11.sp)
+                    "Mods" -> Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(18.dp)) {
+                        Text("MODRINTH", color = White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                        Text("Your Minecraft customization hub", color = Muted, fontSize = 11.sp)
                         Spacer(Modifier.height(18.dp))
                         listOf(
-                            Triple("MODS", "Gameplay changes, performance and utilities", "https://modrinth.com/mods"),
-                            Triple("SHADERS", "Lighting, shadows and visual effects", "https://modrinth.com/shaders"),
-                            Triple("RESOURCE PACKS", "Textures, sounds and interface packs", "https://modrinth.com/resourcepacks"),
-                            Triple("MODPACKS", "Ready-made collections for your game", "https://modrinth.com/modpacks")
+                            Triple("MODS", "Gameplay, performance and utility mods", "https://modrinth.com/mods"),
+                            Triple("SHADERS", "Lighting and visual enhancements", "https://modrinth.com/shaders"),
+                            Triple("RESOURCE PACKS", "Textures, sounds and UI packs", "https://modrinth.com/resourcepacks"),
+                            Triple("MODPACKS", "Curated Minecraft experiences", "https://modrinth.com/modpacks")
                         ).forEach { item ->
-                            Card(
-                                Modifier.fillMaxWidth().padding(bottom = 9.dp).clickable { openLink(context, item.third) },
-                                shape = RoundedCornerShape(18.dp),
-                                colors = CardDefaults.cardColors(containerColor = Panel)
-                            ) {
-                                Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Card(Modifier.fillMaxWidth().padding(bottom = 10.dp).clickable { openLink(context, item.third) }, shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Panel)) {
+                                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Default.Extension, null, tint = Violet, modifier = Modifier.size(27.dp))
                                     Spacer(Modifier.width(12.dp))
                                     Column(Modifier.weight(1f)) {
-                                        Text(item.first, color = White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                        Text(item.first, color = White, fontWeight = FontWeight.Bold, fontSize = 12.sp)
                                         Text(item.second, color = Muted, fontSize = 10.sp)
                                     }
                                     Icon(Icons.Default.ChevronRight, null, tint = Muted)
                                 }
                             }
                         }
-                        Text("Modrinth install and profile sync will be connected to the game engine in a later integration step.", color = Muted, fontSize = 10.sp, textAlign = TextAlign.Center)
+                        Text("Modrinth browsing is available; direct in-game installation and profile syncing still need engine integration.", color = Muted, fontSize = 10.sp)
+                    }
+                    "Cherry" -> CherryMcPage()
+                    "Controls" -> ControlEditor()
+                    else -> Column(Modifier.weight(1f).fillMaxWidth().padding(20.dp)) {
+                        Text("SETTINGS", color = White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                        Spacer(Modifier.height(12.dp))
+                        Card(colors = CardDefaults.cardColors(containerColor = Panel), shape = RoundedCornerShape(18.dp)) {
+                            Column(Modifier.padding(16.dp)) {
+                                Text("ACCOUNT", color = Violet, fontWeight = FontWeight.Bold)
+                                Text("$playerName  •  $accountType", color = White, fontSize = 13.sp)
+                                TextButton(onClick = { localName = playerName; showAccountDialog = true }) { Text("MANAGE ACCOUNT") }
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        Text("Purple galaxy theme • Android phone layout", color = Muted, fontSize = 11.sp)
+                        Text("Microsoft authentication, Java runtime settings and game controls will be connected to the engine in the integration stage.", color = Muted, fontSize = 10.sp)
                     }
                 }
             }
@@ -255,10 +269,9 @@ fun AstrologApp() {
             title = { Text("ASTROLOG ACCOUNT") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Choose how to use the launcher.", color = Muted, fontSize = 12.sp)
-                    OutlinedTextField(value = localName, onValueChange = { localName = it }, label = { Text("Player name (local account)") }, singleLine = true)
-                    Text("LOCAL ACCOUNT", color = Violet, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    Text("Microsoft sign-in needs the official game-authentication integration and app registration. It is not active in this preview.", color = Muted, fontSize = 11.sp)
+                    Text("Use a local profile for this design preview.", color = Muted, fontSize = 12.sp)
+                    OutlinedTextField(value = localName, onValueChange = { localName = it }, label = { Text("Player name") }, singleLine = true)
+                    Text("Microsoft sign-in will be connected through the official Minecraft authentication flow.", color = Muted, fontSize = 11.sp)
                 }
             },
             confirmButton = {
@@ -268,22 +281,24 @@ fun AstrologApp() {
                     accountType = "LOCAL"
                     prefs.edit().putString("player_name", clean).putString("account_type", "LOCAL").apply()
                     showAccountDialog = false
-                }) { Text("SAVE LOCAL ACCOUNT") }
+                }) { Text("SAVE PROFILE") }
             },
-            dismissButton = {
-                TextButton(onClick = {
-                    Toast.makeText(context, "Microsoft authentication will be connected with the Minecraft runtime integration.", Toast.LENGTH_LONG).show()
-                }) { Text("MICROSOFT") }
-            }
+            dismissButton = { TextButton(onClick = { showAccountDialog = false }) { Text("CLOSE") } }
         )
     }
-    if (showSettings) {
-        AlertDialog(
-            onDismissRequest = { showSettings = false },
-            title = { Text("ASTROLOG SETTINGS") },
-            text = { Text("Galaxy theme enabled. Java runtime, game files, and Microsoft authentication are still under development.", color = Muted) },
-            confirmButton = { TextButton(onClick = { showSettings = false }) { Text("OK") } }
-        )
+}
+
+@Composable
+private fun QuickTile(title: String, subtitle: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Card(modifier.clickable(onClick = onClick), shape = RoundedCornerShape(17.dp), colors = CardDefaults.cardColors(containerColor = Color(0xE61D1430))) {
+        Row(Modifier.fillMaxWidth().padding(13.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = Violet, modifier = Modifier.size(25.dp))
+            Spacer(Modifier.width(8.dp))
+            Column {
+                Text(title, color = White, fontWeight = FontWeight.Bold, fontSize = 9.sp)
+                Text(subtitle, color = Muted, fontSize = 9.sp)
+            }
+        }
     }
 }
 
