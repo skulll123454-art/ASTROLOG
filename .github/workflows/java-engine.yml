@@ -1,10 +1,11 @@
-name: Build ASTROLOG Java Engine APK
+name: Build ASTROLOG Integrated Java Launcher
 
 on:
   push:
     branches: [ main ]
     paths:
       - '.github/workflows/java-engine.yml'
+      - 'integration/**'
   workflow_dispatch:
 
 permissions:
@@ -12,9 +13,12 @@ permissions:
 
 jobs:
   build-java-launcher:
-    name: Build Android Java Edition launcher
+    name: Build ASTROLOG UI + Amethyst Java engine
     runs-on: ubuntu-22.04
     steps:
+      - name: Checkout ASTROLOG integration files
+        uses: actions/checkout@v4
+
       - name: Checkout Amethyst Java launcher engine
         uses: actions/checkout@v4
         with:
@@ -29,7 +33,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Download OpenJDK 8 mobile runtimes
+      - name: Download OpenJDK 8 mobile runtime
         uses: dawidd6/action-download-artifact@v9
         with:
           workflow: build.yml
@@ -39,26 +43,37 @@ jobs:
           branch: buildjre8
           name: jre8-pojav
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          validate-wrappers: false
-          gradle-version: '9.6.1'
-
-      - name: Set launcher branding
-        working-directory: engine
+      - name: Integrate ASTROLOG home with Amethyst engine
         run: |
+          set -e
+          cp integration/AstrologHomeActivity.java engine/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/AstrologHomeActivity.java
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("app_pojavlauncher/src/main/res/values/strings.xml")
-          s = p.read_text()
-          old = '<string name="app_name" translatable="false">Amethyst</string>'
-          new = '<string name="app_name" translatable="false">ASTROLOG</string>'
-          if old not in s:
-              raise SystemExit("Could not find upstream app_name string")
-          p.write_text(s.replace(old, new, 1))
+          manifest = Path("engine/app_pojavlauncher/src/main/AndroidManifest.xml")
+          s = manifest.read_text()
+          marker = '        <activity\n            android:name=".TestStorageActivity"'
+          activity = '''        <activity
+                      android:name=".AstrologHomeActivity"
+                      android:exported="false"
+                      android:label="ASTROLOG" />
+          '''
+          if 'android:name=".AstrologHomeActivity"' not in s:
+              if marker not in s: raise SystemExit("Could not locate TestStorageActivity in manifest")
+              s = s.replace(marker, activity + marker, 1)
+          manifest.write_text(s)
+
+          storage = Path("engine/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/TestStorageActivity.java")
+          s = storage.read_text()
+          old = 'new Intent(this, LauncherActivity.class)'
+          if old not in s: raise SystemExit("Could not locate engine launch handoff")
+          storage.write_text(s.replace(old, 'new Intent(this, AstrologHomeActivity.class)', 1))
+
+          gradle = Path("engine/app_pojavlauncher/build.gradle")
+          s = gradle.read_text()
+          s = s.replace('resValue "string", "app_name", "Amethyst (Debug)"', 'resValue "string", "app_name", "ASTROLOG"')
+          s = s.replace('resValue "string", "app_short_name", "Amethyst (Debug)"', 'resValue "string", "app_short_name", "ASTROLOG"')
+          gradle.write_text(s)
           PY
-          grep 'name="app_name"' app_pojavlauncher/src/main/res/values/strings.xml
 
       - name: Generate language list
         working-directory: engine
@@ -66,18 +81,18 @@ jobs:
           chmod +x scripts/languagelist_updater.sh
           ./scripts/languagelist_updater.sh
 
-      - name: Build Java Edition launcher APK
+      - name: Build integrated ASTROLOG APK
         working-directory: engine
         run: gradle --no-daemon :app_pojavlauncher:assembleDebug
 
-      - name: Publish APK artifact
+      - name: Publish integrated APK
         uses: actions/upload-artifact@v4
         with:
-          name: ASTROLOG-Java-Engine-debug
+          name: ASTROLOG-INTEGRATED-debug
           path: engine/app_pojavlauncher/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
-      - name: Publish upstream license
+      - name: Publish upstream LGPLv3 license
         uses: actions/upload-artifact@v4
         with:
           name: ASTROLOG-Engine-LGPLv3-License
