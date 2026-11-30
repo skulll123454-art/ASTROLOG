@@ -107,7 +107,7 @@ fun AstrologApp() {
                                     selectedTab = tab
                                     when (tab) {
                                         "Modrinth" -> openLink(context, "https://modrinth.com/")
-                                        "Cherry MC" -> openLink(context, "https://cerry mc.online".replace(" ", ""))
+                                        "Cherry MC" -> openLink(context, "https://cherrymc.online")
                                         "Settings" -> showSettings = true
                                     }
                                 }.padding(vertical = 11.dp),
@@ -196,10 +196,10 @@ fun AstrologApp() {
                                 }
                                 Spacer(Modifier.height(10.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text("IP: cerry mc.online".replace("cerry mc", "cerry.mc"), color = White, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                    Text("IP: cherrymc.online", color = White, fontSize = 12.sp, modifier = Modifier.weight(1f))
                                     TextButton(onClick = {
                                         val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                                        clip.setPrimaryClip(android.content.ClipData.newPlainText("Cherry MC IP", "cerry mc.online".replace(" ", "")))
+                                        clip.setPrimaryClip(android.content.ClipData.newPlainText("Cherry MC IP", "cherrymc.online"))
                                         Toast.makeText(context, "Server IP copied", Toast.LENGTH_SHORT).show()
                                     }) { Text("COPY IP", color = Violet) }
                                 }
@@ -215,7 +215,7 @@ fun AstrologApp() {
                         Text(if (selectedTab == "Modrinth") "MODRINTH" else "CHERRY MC", color = White, fontSize = 20.sp, fontWeight = FontWeight.Black)
                         Text("Opening the official website in your browser.", color = Muted, fontSize = 12.sp)
                         Button(onClick = {
-                            openLink(context, if (selectedTab == "Modrinth") "https://modrinth.com/" else "https://cerry mc.online".replace(" ", ""))
+                            openLink(context, if (selectedTab == "Modrinth") "https://modrinth.com/" else "https://cherrymc.online")
                         }) { Text("OPEN WEBSITE") }
                     }
                 }
