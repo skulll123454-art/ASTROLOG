@@ -68,6 +68,22 @@ jobs:
           if old not in s: raise SystemExit("Could not locate engine launch handoff")
           storage.write_text(s.replace(old, 'new Intent(this, AstrologHomeActivity.class)', 1))
 
+          # Auto-play handoff: open the engine internally, then invoke its real launch event
+          # after LauncherActivity has initialized its account spinner and launch listener.
+          launcher = Path("engine/app_pojavlauncher/src/main/java/net/kdt/pojavlaunch/LauncherActivity.java")
+          s = launcher.read_text()
+          marker = 'ExtraCore.addExtraListener(ExtraConstants.LAUNCH_GAME, mLaunchGameListener);'
+          auto = marker + '''
+                  if (getIntent().getBooleanExtra("net.kdt.pojavlaunch.ASTROLOG_AUTO_PLAY", false)) {
+                      getIntent().removeExtra("net.kdt.pojavlaunch.ASTROLOG_AUTO_PLAY");
+                      getWindow().getDecorView().post(() ->
+                          ExtraCore.setValue(ExtraConstants.LAUNCH_GAME, true)
+                      );
+                  }'''
+          if marker not in s: raise SystemExit("Could not find Amethyst game launch event registration")
+          if "ASTROLOG_AUTO_PLAY" not in s:
+              launcher.write_text(s.replace(marker, auto, 1))
+
           gradle = Path("engine/app_pojavlauncher/build.gradle")
           s = gradle.read_text()
           s = s.replace('resValue "string", "app_name", "Amethyst (Debug)"', 'resValue "string", "app_name", "ASTROLOG"')
