@@ -136,6 +136,11 @@ public class AstrologHomeActivity extends Activity {
     void setTab(String tab) {
         activeTab=tab;
         content.removeAllViews();
+        TextView brand=text("ASTROLOG",25,Color.WHITE,true);
+        brand.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL); content.addView(brand);
+        TextView sub=text("PLAY BEYOND THE STARS",10,0xFFC9A7F5,true);
+        sub.setGravity(Gravity.LEFT); content.addView(sub);
+        space(content,18);
         if ("HOME".equals(tab)) buildHome();
         else if ("VERSIONS".equals(tab)) {
             heading("VERSION LIBRARY","Choose and install your Minecraft Java version.");
