@@ -1,0 +1,71 @@
+name: Build ASTROLOG Java Engine APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-java-launcher:
+    name: Build Android Java Edition launcher
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout Amethyst Java launcher engine
+        uses: actions/checkout@v4
+        with:
+          repository: AngelAuraMC/Amethyst-Android
+          ref: v3_openjdk
+          submodules: recursive
+          path: engine
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Download OpenJDK 8 mobile runtimes
+        uses: dawidd6/action-download-artifact@v9
+        with:
+          workflow: build.yml
+          path: engine/app_pojavlauncher/src/main/assets/components/jre
+          workflow_conclusion: completed
+          repo: AngelAuraMC/angelauramc-openjdk-build
+          branch: buildjre8
+          name: jre8-pojav
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+          gradle-version: '9.6.1'
+
+      - name: Set launcher branding
+        working-directory: engine
+        run: |
+          sed -i 's/<string name="app_name" translatable="false">Amethyst<\\/string>/<string name="app_name" translatable="false">ASTROLOG<\\/string>/' app_pojavlauncher/src/main/res/values/strings.xml
+          grep 'name="app_name"' app_pojavlauncher/src/main/res/values/strings.xml
+
+      - name: Generate language list
+        working-directory: engine
+        run: |
+          chmod +x scripts/languagelist_updater.sh
+          ./scripts/languagelist_updater.sh
+
+      - name: Build Java Edition launcher APK
+        working-directory: engine
+        run: gradle --no-daemon :app_pojavlauncher:assembleDebug
+
+      - name: Publish APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ASTROLOG-Java-Engine-debug
+          path: engine/app_pojavlauncher/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Publish upstream license
+        uses: actions/upload-artifact@v4
+        with:
+          name: ASTROLOG-Engine-LGPLv3-License
+          path: engine/LICENSE
