@@ -3,6 +3,8 @@ package net.kdt.pojavlaunch;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -183,8 +185,13 @@ public class AstrologHomeActivity extends Activity {
         LinearLayout.LayoutParams pp=new LinearLayout.LayoutParams(-1,dp(54)); pp.topMargin=dp(16); hero.addView(play,pp);
         play.setOnClickListener(v->launchEngine());
         space(content,12);
-        addCard("CHERRY MC  •  PARTNER SERVER","Lifestyle SMP  |  cherrymc.online","EXPLORE SERVER",()->openUrl("https://cherrymc.online"));
-        addCard("MODRINTH DISCOVERY","Mods • Shaders • Resource Packs • Modpacks","BROWSE MODRINTH",()->openUrl("https://modrinth.com/"));
+        addCard("CHERRY MC  •  PARTNER SERVER","Lifestyle SMP  |  Java server address: cherrymc.online","COPY SERVER IP",()->{
+            ClipboardManager clipboard=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+            clipboard.setPrimaryClip(ClipData.newPlainText("CherryMC server address","cherrymc.online"));
+            android.widget.Toast.makeText(this,"Copied: cherrymc.online",android.widget.Toast.LENGTH_SHORT).show();
+        });
+        addCard("CHERRY MC WEBSITE","News and information about our partner server.","VISIT CHERRY MC",()->openUrl("https://cherrymc.online"));
+        addCard("MODRINTH DISCOVERY","Browse mods • shaders • resource packs • modpacks.","OPEN MODRINTH",()->openUrl("https://modrinth.com/"));
     }
 
     void buildNav() {
@@ -210,10 +217,6 @@ public class AstrologHomeActivity extends Activity {
         content.setPadding(dp(19),dp(22),dp(19),dp(22)); scroll.addView(content);
         FrameLayout.LayoutParams fs=new FrameLayout.LayoutParams(-1,-1); frame.addView(scroll,fs);
         setContentView(frame);
-        TextView brand=text("ASTROLOG",25,Color.WHITE,true);
-        brand.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL); content.addView(brand);
-        TextView sub=text("PLAY BEYOND THE STARS",10,0xFFC9A7F5,true);
-        sub.setGravity(Gravity.LEFT); content.addView(sub);
         setTab("HOME");
     }
 }
