@@ -97,7 +97,7 @@ fun AstrologApp() {
                 }
 
                 Row(Modifier.fillMaxWidth().padding(top = 15.dp), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    listOf("Home", "Modrinth", "Cherry MC", "Settings").forEach { tab ->
+                    listOf("Home", "Modrinth", "Cherry MC", "Controls", "Settings").forEach { tab ->
                         val active = selectedTab == tab
                         Text(
                             tab,
@@ -107,7 +107,8 @@ fun AstrologApp() {
                                     selectedTab = tab
                                     when (tab) {
                                         "Modrinth" -> openLink(context, "https://modrinth.com/")
-                                        "Cherry MC" -> openLink(context, "https://cherrymc.online")
+                                        "Cherry MC" -> Unit
+                                        "Controls" -> Unit
                                         "Settings" -> showSettings = true
                                     }
                                 }.padding(vertical = 11.dp),
@@ -190,13 +191,13 @@ fun AstrologApp() {
                                     Spacer(Modifier.width(10.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text("COLLABORATION • CHERRY MC", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                                        Text("A lifestyle SMP", color = Muted, fontSize = 11.sp)
+                                        Text("Lifestyle Survival Multiplayer • Community server", color = Muted, fontSize = 11.sp)
                                     }
                                     Text("PARTNER", color = Violet, fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                 }
                                 Spacer(Modifier.height(10.dp))
                                 Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text("IP: cherrymc.online", color = White, fontSize = 12.sp, modifier = Modifier.weight(1f))
+                                    Text("SERVER IP  •  cherrymc.online", color = White, fontSize = 12.sp, modifier = Modifier.weight(1f))
                                     TextButton(onClick = {
                                         val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                         clip.setPrimaryClip(android.content.ClipData.newPlainText("Cherry MC IP", "cherrymc.online"))
@@ -209,14 +210,16 @@ fun AstrologApp() {
                         Text("ASTROLOG  •  EXPLORE THE GALAXY", color = Muted, fontSize = 9.sp, letterSpacing = 1.4.sp)
                         Spacer(Modifier.height(20.dp))
                     }
+                } else if (selectedTab == "Cherry MC") {
+                    CherryMcPage()
+                } else if (selectedTab == "Controls") {
+                    ControlEditor()
                 } else {
                     Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Icon(if (selectedTab == "Modrinth") Icons.Default.Extension else Icons.Default.Groups, null, tint = Violet, modifier = Modifier.size(52.dp))
-                        Text(if (selectedTab == "Modrinth") "MODRINTH" else "CHERRY MC", color = White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                        Text("Opening the official website in your browser.", color = Muted, fontSize = 12.sp)
-                        Button(onClick = {
-                            openLink(context, if (selectedTab == "Modrinth") "https://modrinth.com/" else "https://cherrymc.online")
-                        }) { Text("OPEN WEBSITE") }
+                        Icon(Icons.Default.Extension, null, tint = Violet, modifier = Modifier.size(52.dp))
+                        Text("MODRINTH", color = White, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                        Text("Browse mods, shaders and resource packs.", color = Muted, fontSize = 12.sp)
+                        Button(onClick = { openLink(context, "https://modrinth.com/") }) { Text("OPEN MODRINTH") }
                     }
                 }
             }
