@@ -1,6 +1,10 @@
 name: Build ASTROLOG Java Engine APK
 
 on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/java-engine.yml'
   workflow_dispatch:
 
 permissions:
