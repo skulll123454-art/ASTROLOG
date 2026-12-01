@@ -148,9 +148,12 @@ public class AstrologHomeActivity extends Activity {
             heading("VERSION LIBRARY","Choose and install your Minecraft Java version.");
             addCard("JAVA VERSIONS","Version management is being connected to ASTROLOG's hidden engine bridge. The upstream launcher screen will not be opened here.","VERSION MANAGER",()->showInfo("Version manager","The custom ASTROLOG version manager is not connected yet. I won't open Amethyst's interface."));
         } else if ("MODS".equals(tab)) {
-            heading("MODS & ADD-ONS","Discover content for your Java installation.");
-            addCard("MODRINTH","Browse mods, modpacks, shaders and resource packs.","OPEN MODRINTH",()->openUrl("https://modrinth.com/"));
-        } else if ("PROFILE".equals(tab)) {
+            heading("MODS & ADD-ONS","Explore Java Edition content on Modrinth. Downloads are managed on the Modrinth website for now.");
+            addCard("MODS","Find gameplay changes, performance tools and quality-of-life additions.","BROWSE MODS",()->openUrl("https://modrinth.com/mods"));
+            addCard("SHADERS","Explore lighting, shadows and visual effects packs.","BROWSE SHADERS",()->openUrl("https://modrinth.com/shaders"));
+            addCard("RESOURCE PACKS","Find textures, UI packs and visual themes.","BROWSE RESOURCE PACKS",()->openUrl("https://modrinth.com/resourcepacks"));
+            addCard("MODPACKS","Discover curated collections for different play styles.","BROWSE MODPACKS",()->openUrl("https://modrinth.com/modpacks"));
+                } else if ("PROFILE".equals(tab)) {
             heading("YOUR ACCOUNT","Microsoft and local profiles belong in ASTROLOG's own account screen.");
             addCard("ACCOUNT CENTER","The custom sign-in interface is still being integrated. No Amethyst UI will be opened.","ACCOUNT SETUP",()->showInfo("Account center","Custom Microsoft and local account screens are not wired yet."));
         } else {
