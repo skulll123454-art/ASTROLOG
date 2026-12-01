@@ -51,7 +51,7 @@ jobs:
           from pathlib import Path
           manifest = Path("engine/app_pojavlauncher/src/main/AndroidManifest.xml")
           s = manifest.read_text()
-          marker = '        <activity\\n            android:name=".TestStorageActivity"'
+          marker = '        <activity\n            android:name=".TestStorageActivity"'
           activity = '''        <activity
                       android:name=".AstrologHomeActivity"
                       android:exported="false"
